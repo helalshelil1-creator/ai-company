@@ -97,6 +97,24 @@ dialog .card{margin:8px 0}
 #scrim{display:none;position:fixed;inset:0;background:rgba(3,4,8,.6);backdrop-filter:blur(3px);z-index:10}
 #scrim.open{display:block}
 }
+.li{padding-inline-start:1.3em;text-indent:-1.3em;margin:3px 0}
+.m .tx{margin-top:6px;text-align:start}
+.m .tx b{display:inline}
+#msgs{padding:16px 14px 8px;gap:14px}
+#msgs>*{width:100%;max-width:820px;margin-inline:auto}
+#inp,.chips,#att,#wait{width:100%;max-width:820px;margin-inline:auto}
+#inp{width:calc(100% - 24px)}
+#top{min-height:64px}
+#top>div:first-of-type{line-height:1.35}
+.ch{letter-spacing:0}
+#side h2{margin:18px 18px 6px;text-transform:none;font-size:12px}
+.sbtn{margin:8px 14px 0;text-align:center}
+.m .nm .apb{margin-inline-start:8px}
+.m .nm{row-gap:2px}
+.m .bd{padding:12px 14px}
+.via{margin:6px 0 0}
+.ws i{background-size:cover;background-position:center}
+#go{min-width:92px}
 </style>
 </head>
 <body>
@@ -106,13 +124,13 @@ dialog .card{margin:8px 0}
  <div id="msgs"></div>
  <div id="wait" style="padding:4px 12px;font-size:12px;color:#b36b00"></div><div class="chips" id="chips"></div>
  <div id="att"><img id="attimg"><b id="attx">✕</b></div>
- <form id="inp"><button type="button" id="clip" aria-label="attach">📎</button><input type="file" id="file" accept="image/*" hidden><textarea id="t" rows="1" placeholder="اكتب مهمة أو @اسم موظف"></textarea><button id="go">إرسال</button></form>
+ <form id="inp"><button id="go">إرسال ➤</button><textarea id="t" rows="1" placeholder="اكتب مهمة أو @اسم موظف"></textarea><button type="button" id="clip" aria-label="attach">📎</button><input type="file" id="file" accept="image/*" hidden></form>
 </div>
 <div id="scrim"></div>
 <div id="side">
  <div class="ws"><i>MC</i><b>شركتي</b></div>
- <h2>▾ القنوات (Channels)</h2><div id="chs"></div><div class="ch add" id="addch">＋ إضافة قناة</div>
- <h2>▾ رسائل مباشرة (Direct messages)</h2><div id="emps"></div>
+ <h2>القنوات</h2><div id="chs"></div><div class="ch add" id="addch">＋ إضافة قناة</div>
+ <h2>الفريق (رسائل مباشرة)</h2><div id="emps"></div>
  <button class="sbtn" id="models">🧠 نماذج الشركة وإيه الأقوى في كل مهمة</button>
  <button class="sbtn" id="keys">🔑 مفاتيح النماذج المجانية</button>
  <button class="sbtn" id="clear">🗑️ مسح محادثة القناة</button>
@@ -176,7 +194,8 @@ function md(s){
  s=s.replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
  s=s.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#22d3ee">$1</a>');
  s=s.replace(/@(\S+)/g,'<span class="tag">@$1</span>');
- return s.replace(/\n/g,'<br>').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<pre>'+pre[i]+'</pre>');
+ s=s.split('\n').map(l=>/^(•\s|\d+[.)]\s)/.test(l)?'<div class="li">'+l+'</div>':l+'<br>').join('').replace(/<br>$/,'');
+ return s.replace(/<br><div/g,'<div').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<pre>'+pre[i]+'</pre>');
 }
 const COLS={manager:'#60c8f5',analyst:'#4ade80',eng:'#fbbf24',dev:'#34d399',writer:'#f87196',research:'#a78bfa',tr:'#2dd4bf',qa:'#f472b6',designer:'#fb923c',video:'#818cf8',vision:'#a3e635'};
 const col=e=>COLS[e.id]||'#1164a3';
@@ -188,21 +207,21 @@ const allCh=()=>[...CH,...S.custom];
 const curCh=()=>{if(S.ch.startsWith('dm-')){const e=E(S.ch.slice(3));return{id:S.ch,n:e.n,d:e.r+' · رسالة مباشرة',team:[e.id],dm:e.id}}return allCh().find(x=>x.id==S.ch)||CH[0]};
 function side(){
  $('#chs').innerHTML=allCh().map(c=>`<div class="ch ${c.id==S.ch?'on':''}" data-c="${c.id}"># ${esc(c.n)}</div>`).join('');
- $('#emps').innerHTML=`<div class="emp dm"><div class="av" style="background:#cbd0e4">👤</div>أنا (Me) <span style="opacity:.6">you</span></div>`+EMP.map(e=>`<div class="emp dm ${S.ch=='dm-'+e.id?'on':''}" data-e="${e.id}"><div class="av" style="background:${e.c}">${e.e}</div><div>${e.n} <span style="font-size:11px;opacity:.65">${e.r}</span></div><i class="dot ${busy[e.id]?'busy':''}"></i></div>`).join('');
+ $('#emps').innerHTML=`<div class="emp dm"><div class="av" style="background:#cbd0e4">👤</div>أنا</div>`+EMP.map(e=>`<div class="emp dm ${S.ch=='dm-'+e.id?'on':''}" data-e="${e.id}"><div class="av" style="background:${e.c}">${e.e}</div><div>${e.n} <span style="font-size:11px;opacity:.65">${e.r}</span></div><i class="dot ${busy[e.id]?'busy':''}"></i></div>`).join('');
  const c=curCh();$('#chn').textContent=(c.dm?'':'# ')+c.n;
  $('#stk').innerHTML=EMP.slice(0,4).map(e=>`<span style="background:${e.c}">${e.e}</span>`).join('')+'<span style="background:#2a2f44;color:#cfd3e8;font-size:11px">'+(EMP.length+1)+'</span>';
  $('#chd').textContent=(c.dm?'':(EMP.length+1)+' أعضاء · ')+c.d;
  $('#chips').innerHTML=(c.dm?[]:['ارسم لي لوجو لشركة كهرباء بألوان زرقاء وصفراء','اعمل لي كود صفحة حاسبة كابلات','ابحث عن آخر أخبار أسعار النحاس','ترجم للإنجليزي: مهندس كهرباء بخبرة ٥ سنوات','اعمل فيديو قصير عن شروق الشمس على القاهرة']).map(t=>`<span>${t}</span>`).join('');
 }
 function bubble(m){
- const e=m.u?{n:'هلال (المدير)',e:'👤',c:'#ddd'}:E(m.a);
+ const e=m.u?{n:'هلال (المدير)',e:'👤',c:'#ddd'}:E(m.a);const avt=m.u&&window.MYLOGO?`<div class="av" style="background:url(${window.MYLOGO}) center/cover"></div>`:null;
  let body='';
  if(m.att)body+=`<img class="gen" style="width:160px;min-height:0" src="${m.att}">`;
  if(m.t)body+=`<div class="tx">${md(m.t)}</div>`;
  if(m.img)body+=`<a href="${m.img}" target="_blank" rel="noopener"><img class="gen" loading="lazy" src="${m.img}" alt=""></a><a class="dl" href="${m.img}" target="_blank" rel="noopener" download>⬇️ فتح/تنزيل الصورة</a>`;
  if(m.story)body+=`<div class="story">${m.story.map((u,i)=>`<img src="${u}" style="animation-delay:${i*4}s">`).join('')}<i>عرض متحرك من ${m.story.length} مشاهد</i></div>`;
  if(m.video)body+=VID[m.id]?`<video class="gen" controls playsinline src="${VID[m.id]}"></video><a class="dl" href="${VID[m.id]}" download="video.mp4">⬇️ تنزيل الفيديو</a>`:'<div class="tx" style="color:#6b7190">(الفيديو انتهت صلاحيته بعد إغلاق الصفحة، اطلبه تاني)</div>';
- return `<div class="m ${m.u?'u':''}"><div class="av" style="background:${e.c}">${e.e}</div><div class="bd"><div class="nm"><span style="color:${m.u?'#c4b5fd':col(e)}">${e.n}</span>${m.u?'':'<span class="apb">APP</span>'}<span class="tm">${tm(m.ts)}</span>${m.u?'':'<span class="rl">'+e.r+'</span>'}</div>${m.via?`<div class="via">🧩 ${esc(m.via)}</div>`:''}${m.task?`<div class="task">📌 ${esc(m.task)}</div>`:''}${body}</div></div>`;
+ return `<div class="m ${m.u?'u':''}">${avt||`<div class="av" style="background:${e.c}">${e.e}</div>`}<div class="bd"><div class="nm"><span style="color:${m.u?'#c4b5fd':col(e)}">${e.n}</span>${m.u?'':'<span class="apb">APP</span>'}<span class="tm">${tm(m.ts)}</span>${m.u?'':'<span class="rl">'+e.r+'</span>'}</div>${m.via?`<div class="via">🧩 ${esc(m.via)}</div>`:''}${m.task?`<div class="task">📌 ${esc(m.task)}</div>`:''}${body}</div></div>`;
 }
 function render(){
  const L=S.log[S.ch]||[];const el=$('#msgs');
@@ -404,7 +423,7 @@ $('#inp').onsubmit=async ev=>{
  push({u:1,t,att:att?.thumb});Q.push({t,ch:S.ch,att:att?.full});if(running)return;
  running=true;$('#go').textContent='⏳';
  while(Q.length){const j=Q.shift();const cur=S.ch;S.ch=j.ch;try{await work(j.t,j.att)}catch(e){push({sys:1,t:'حصل خطأ: '+e.message})}if(cur!=j.ch){S.ch=cur}side();render()}
- running=false;$('#go').textContent='إرسال';
+ running=false;$('#go').textContent='إرسال ➤';
 };
 $('#t').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&innerWidth>760){e.preventDefault();$('#inp').requestSubmit()}});
 document.addEventListener('click',e=>{
@@ -445,6 +464,7 @@ $('#models').onclick=openModels;$('#modclose').onclick=()=>$('#dmod').close();
 $('#addch').onclick=()=>{const n=prompt('اسم القناة الجديدة؟');if(n&&n.trim()){const id='c'+Date.now();S.custom.push({id,n:n.trim(),d:'قناة مخصصة · النظام يوزع المهام',team:null});S.ch=id;save();side();render();closeSide()}};
 $('#clear').onclick=()=>{S.log[S.ch]=[];save();render();closeSide()};
 side();render();
+(function(){const i=new Image();i.onload=()=>{const u='url(logo.jpg)';document.querySelector('.ws i').style.cssText='background-image:'+u+';font-size:0';window.MYLOGO='logo.jpg';render();let l=document.querySelector('link[rel=icon]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'icon'}));l.href='logo.jpg'};i.src='logo.jpg'})();
 </script>
 </body>
 </html>
