@@ -1,0 +1,19 @@
+{
+  "name": "شركة الذكاء الاصطناعي",
+  "short_name": "شركتي",
+  "description": "فريق ذكاء اصطناعي مجاني مترابط، كل موظف بيشتغل بأقوى نموذج في مهمته",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

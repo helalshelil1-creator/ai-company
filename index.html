@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07080d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="شركتي"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>شركة الذكاء الاصطناعي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
@@ -115,6 +119,12 @@ dialog .card{margin:8px 0}
 .via{margin:6px 0 0}
 .ws i{background-size:cover;background-position:center}
 #go{min-width:92px}
+.ext{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+.ext a{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:5px 11px;font-size:13px;color:#cfd3e8;text-decoration:none}
+.ext a:hover{border-color:var(--ac);color:#fff}
+#ibar{display:none;align-items:center;gap:10px;margin:8px 14px 0;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(34,211,238,.1));border:1px solid rgba(124,92,255,.4);font-size:13.5px;max-width:820px;width:calc(100% - 28px);margin-inline:auto}
+#ibar button{border:0;border-radius:10px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--grad);color:#fff}
+#ibar b{margin-inline-start:auto;cursor:pointer;color:var(--mu);font-size:18px}
 </style>
 </head>
 <body>
@@ -122,6 +132,7 @@ dialog .card{margin:8px 0}
 <div id="main">
  <div id="top"><button id="menu" aria-label="menu">☰</button><div style="flex:1;min-width:0"><b id="chn"># عام</b><small id="chd"></small></div><div class="stack" id="stk"></div><button id="gear" aria-label="settings">⚙️</button></div>
  <div id="msgs"></div>
+ <div id="ibar"><span id="itxt">📲 ثبّت التطبيق وافتحه من الشاشة الرئيسية زي أي تطبيق</span><button id="ibtn">تثبيت</button><b id="ix">✕</b></div>
  <div id="wait" style="padding:4px 12px;font-size:12px;color:#b36b00"></div><div class="chips" id="chips"></div>
  <div id="att"><img id="attimg"><b id="attx">✕</b></div>
  <form id="inp"><button id="go">إرسال ➤</button><textarea id="t" rows="1" placeholder="اكتب مهمة أو @اسم موظف"></textarea><button type="button" id="clip" aria-label="attach">📎</button><input type="file" id="file" accept="image/*" hidden></form>
@@ -131,6 +142,8 @@ dialog .card{margin:8px 0}
  <div class="ws"><i>MC</i><b>شركتي</b></div>
  <h2>القنوات</h2><div id="chs"></div><div class="ch add" id="addch">＋ إضافة قناة</div>
  <h2>الفريق (رسائل مباشرة)</h2><div id="emps"></div>
+ <h2>أدوات خارجية (مواقعها الرسمية)</h2><div class="ext" id="ext"></div>
+ <button class="sbtn" id="install">📲 ثبّت التطبيق على موبايلك</button>
  <button class="sbtn" id="models">🧠 نماذج الشركة وإيه الأقوى في كل مهمة</button>
  <button class="sbtn" id="keys">🔑 مفاتيح النماذج المجانية</button>
  <button class="sbtn" id="clear">🗑️ مسح محادثة القناة</button>
@@ -147,6 +160,7 @@ dialog .card{margin:8px 0}
  <div id="kout" style="font-size:13px;margin-top:8px;white-space:pre-wrap"></div>
  <div class="row"><button class="pri" id="ksave">حفظ</button><button id="kclose">إغلاق</button><button id="ktest">اختبار الفريق</button></div>
 </dialog>
+<dialog id="dins"><h3>📲 تثبيت التطبيق</h3><div id="insbody"></div><div class="row"><button id="insclose">تمام</button></div></dialog>
 <dialog id="dmod"><h3>🧠 نماذج الشركة</h3><div id="modbody">...</div><div class="row"><button id="modclose">إغلاق</button></div>
 </dialog>
 
@@ -463,6 +477,29 @@ async function openModels(){
 $('#models').onclick=openModels;$('#modclose').onclick=()=>$('#dmod').close();
 $('#addch').onclick=()=>{const n=prompt('اسم القناة الجديدة؟');if(n&&n.trim()){const id='c'+Date.now();S.custom.push({id,n:n.trim(),d:'قناة مخصصة · النظام يوزع المهام',team:null});S.ch=id;save();side();render();closeSide()}};
 $('#clear').onclick=()=>{S.log[S.ch]=[];save();render();closeSide()};
+const EXT=[['ChatGPT','https://chatgpt.com'],['Claude','https://claude.ai'],['Gemini','https://gemini.google.com'],['Grok','https://grok.com'],['Perplexity','https://www.perplexity.ai'],['DeepSeek','https://chat.deepseek.com'],['Copilot','https://copilot.microsoft.com'],['Qwen','https://chat.qwen.ai'],['NotebookLM','https://notebooklm.google.com'],['AI Studio','https://aistudio.google.com'],['HuggingChat','https://huggingface.co/chat'],['Midjourney','https://www.midjourney.com'],['Kling','https://klingai.com'],['Runway','https://runwayml.com'],['Suno','https://suno.com']];
+$('#ext').innerHTML=EXT.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('');
+/* PWA */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let DIP=null;const ua=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(ua);
+function showBar(t){if(standalone||localStorage.ibarX)return;$('#itxt').textContent=t;$('#ibar').style.display='flex'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;showBar('📲 ثبّت التطبيق وافتحه من الشاشة الرئيسية زي أي تطبيق')});
+addEventListener('appinstalled',()=>{DIP=null;$('#ibar').style.display='none';$('#install').style.display='none'});
+async function doInstall(){
+ if(DIP){DIP.prompt();await DIP.userChoice;DIP=null;$('#ibar').style.display='none';return}
+ $('#insbody').innerHTML=isIOS?'<div class="card">1) افتح الموقع في Safari<br>2) دوس زرار المشاركة ⬆️<br>3) اختار «إضافة إلى الشاشة الرئيسية»<br>4) دوس «إضافة»</div>':'<div class="card">1) افتح الموقع في Chrome<br>2) دوس القايمة ⋮ فوق على اليمين<br>3) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»<br>4) دوس «تثبيت»<br>هيظهر أيقونة بصورتك على الشاشة وتفتح من غير متصفح.</div>';
+ $('#dins').showModal();closeSide();
+}
+$('#install').onclick=doInstall;$('#ibtn').onclick=doInstall;$('#insclose').onclick=()=>$('#dins').close();
+$('#ix').onclick=()=>{localStorage.ibarX=1;$('#ibar').style.display='none'};
+if(standalone)$('#install').style.display='none';
+else if(isIOS)showBar('📲 على الآيفون: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»');
+else setTimeout(()=>{if(!DIP&&!localStorage.ibarX)showBar('📲 لتثبيت التطبيق: القايمة ⋮ ← «تثبيت التطبيق»')},4000);
+if('serviceWorker' in navigator){
+ let had=!!navigator.serviceWorker.controller,reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!running){reloaded=true;location.reload()}had=true});
+ navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()});setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
+}
 side();render();
 (function(){const i=new Image();i.onload=()=>{const u='url(logo.jpg)';document.querySelector('.ws i').style.cssText='background-image:'+u+';font-size:0';window.MYLOGO='logo.jpg';render();let l=document.querySelector('link[rel=icon]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'icon'}));l.href='logo.jpg'};i.src='logo.jpg'})();
 </script>
