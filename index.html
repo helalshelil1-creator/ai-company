@@ -135,8 +135,10 @@ S.custom=S.custom||[];
 S.keys=S.keys||{};S.models=S.models||{};S.log=S.log||{};S.ch=S.ch||'general';
 const save=()=>localStorage.setItem('aico',JSON.stringify(S));
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tex(c){for(let i=0;i<4;i++)c=c.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'($1) / ($2)').replace(/\\sqrt\s*\{([^{}]*)\}/g,'√($1)').replace(/\\text\{([^{}]*)\}/g,'$1');return c.replace(/\\sqrt\s*(\d)/g,'√$1').replace(/\\(times|cdot)/g,'×').replace(/\\approx/g,'≈').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/\{,\}/g,',')}
 function md(s){
- s=s.replace(/\\\[([\s\S]*?)\\\]/g,(_,c)=>'```'+c.replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\times/g,'×').replace(/\\approx/g,'≈').replace(/\\sqrt(\d)/g,'√$1').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'($1) / ($2)').replace(/\{,\}/g,',').trim()+'```');
+ s=s.replace(/\\\(([\s\S]*?)\\\)/g,(_,c)=>'`'+tex(c)+'`');
+ s=s.replace(/\\\[([\s\S]*?)\\\]/g,(_,c)=>'```'+tex(c).trim()+'```');
  s=esc(s);
  const pre=[];s=s.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,(_,c)=>{pre.push(c);return '\u0000'+(pre.length-1)+'\u0000'});
  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
