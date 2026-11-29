@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3f0e40">
+<title>شركة الذكاء الاصطناعي</title>
+<style>
+:root{--side:#3f0e40;--side2:#350d36;--hi:#1164a3;--bg:#fff;--tx:#1d1c1d;--mu:#616061;--bd:#e3e3e3;--ok:#2bac76}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--tx);background:var(--bg);overflow:hidden}
+#app{display:flex;height:100dvh}
+#side{width:270px;background:var(--side);color:#cfc3cf;display:flex;flex-direction:column;overflow-y:auto;flex:none}
+#side h1{font-size:17px;color:#fff;margin:0;padding:16px 16px 10px}
+#side h2{font-size:12px;margin:14px 16px 6px;color:#b9a9ba;font-weight:600}
+.ch,.emp{display:flex;align-items:center;gap:8px;padding:7px 16px;cursor:pointer;font-size:15px}
+.ch:hover,.emp:hover{background:var(--side2)}
+.ch.on{background:var(--hi);color:#fff}
+.av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:15px;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:auto}
+.dot.busy{background:#e8a317;animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+.sbtn{margin:14px 16px;padding:9px;border:1px solid #6b3f6c;border-radius:8px;background:none;color:#fff;font:inherit;cursor:pointer}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--bd);padding-top:max(10px,env(safe-area-inset-top))}
+#top b{font-size:16px}#top small{color:var(--mu);display:block;font-size:12px}
+#menu{display:none;border:0;background:none;font-size:24px;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+.m{display:flex;gap:10px;align-items:flex-start}
+.m .av{width:36px;height:36px;font-size:20px;border-radius:9px}
+.m .bd{min-width:0;flex:1}
+.m .nm{font-weight:700;font-size:14px}.m .nm span{font-weight:400;color:var(--mu);font-size:11px;margin-inline-start:6px}
+.m .tx{font-size:15px;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere}
+.m .tx pre{background:#f4f4f4;padding:8px;border-radius:6px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
+.m .tx code{background:#f4f4f4;padding:0 4px;border-radius:4px;direction:ltr;unicode-bidi:embed}
+.tag{display:inline-block;background:#e8f5fa;color:var(--hi);border-radius:4px;padding:0 5px;font-size:13px}
+.task{background:#fff8e6;border:1px solid #f1dca3;border-radius:8px;padding:6px 10px;margin:4px 0;font-size:13px}
+.sys{align-self:center;color:var(--mu);font-size:12px}
+#inp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--bd);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#inp textarea{flex:1;border:1px solid #bbb;border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:none;max-height:120px;direction:rtl}
+#inp button{border:0;background:var(--ok);color:#fff;border-radius:10px;padding:0 18px;font:inherit;font-size:15px;cursor:pointer}
+#inp button:disabled{opacity:.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0}
+.chips span{white-space:nowrap;background:#f1f1f1;border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer}
+dialog{border:0;border-radius:14px;max-width:min(520px,94vw);width:100%;padding:16px;direction:rtl;max-height:90dvh}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 8px}
+dialog label{display:block;font-size:13px;margin:10px 0 3px;color:var(--mu)}
+dialog input,dialog select{width:100%;padding:9px;border:1px solid #bbb;border-radius:8px;font:inherit;font-size:15px;direction:ltr}
+dialog a{color:var(--hi)}
+dialog .row{display:flex;gap:8px;justify-content:flex-start;margin-top:14px}
+dialog button{padding:9px 16px;border-radius:8px;border:1px solid #bbb;background:#fff;font:inherit;cursor:pointer}
+dialog button.pri{background:var(--hi);color:#fff;border-color:var(--hi)}
+.card{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+@media(max-width:760px){
+#menu{display:block}
+#side{position:fixed;inset:0 0 0 auto;z-index:20;transform:translateX(100%);transition:.2s;width:80vw;max-width:300px}
+#side.open{transform:none}
+#scrim{display:none;position:fixed;inset:0;background:#0006;z-index:10}
+#scrim.open{display:block}
+}
+.apb{display:inline-block;background:#e8e8e8;color:#616061;border-radius:3px;font-size:10px;padding:0 4px;margin-inline-start:5px;font-weight:700;vertical-align:middle}
+.ws{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #5a2d5b}
+.ws i{font-style:normal;width:34px;height:34px;border-radius:8px;background:#7b4a7c;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.ws b{color:#fff;font-size:17px}
+.stack{display:flex;margin-inline-start:6px}.stack span{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px;margin-inline-start:-6px;border:2px solid #fff}
+.hdr{display:flex;align-items:center;gap:4px}
+.dm .av{width:20px;height:20px;font-size:12px;border-radius:5px}
+.dm{padding:4px 16px;font-size:14px}
+.add{opacity:.8}
+.tm{color:var(--mu);font-size:11px;margin-inline-start:6px;font-weight:400}
+.m .nm{display:flex;align-items:center;flex-wrap:wrap}
+.m .rl{color:var(--mu);font-size:11px;font-weight:400;margin-inline-start:6px}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="main">
+ <div id="top"><button id="menu" aria-label="menu">☰</button><div style="flex:1;min-width:0"><b id="chn"># عام</b><small id="chd"></small></div><div class="stack" id="stk"></div><button id="gear" style="border:0;background:none;font-size:22px;cursor:pointer" aria-label="settings">⚙️</button></div>
+ <div id="msgs"></div>
+ <div id="wait" style="padding:4px 12px;font-size:12px;color:#b36b00"></div><div class="chips" id="chips"></div>
+ <form id="inp"><textarea id="t" rows="1" placeholder="اكتب مهمة للفريق... أو @اسم موظف"></textarea><button id="go">إرسال</button></form>
+</div>
+<div id="scrim"></div>
+<div id="side">
+ <div class="ws"><i>MC</i><b>شركتي</b></div>
+ <h2>▾ القنوات (Channels)</h2><div id="chs"></div><div class="ch add" id="addch">＋ إضافة قناة</div>
+ <h2>▾ رسائل مباشرة (Direct messages)</h2><div id="emps"></div>
+ <button class="sbtn" id="keys">🔑 مفاتيح النماذج المجانية</button>
+ <button class="sbtn" id="clear">🗑️ مسح محادثة القناة</button>
+</div>
+</div>
+
+<dialog id="dk">
+ <h3>🔑 النماذج المجانية</h3>
+ <div class="card"><b>Pollinations</b> شغال من غير مفتاح. كل الفريق بيشتغل عليه فورا، والمفاتيح تحت اختيارية لنماذج أقوى. كل مفتاح مجاني وبيتحفظ على موبايلك بس.</div>
+ <label>Google Gemini — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">اعمل مفتاح مجاني</a></label><input id="k_gemini" type="password" autocomplete="off" placeholder="AIza...">
+ <label>Groq — <a href="https://console.groq.com/keys" target="_blank" rel="noopener">اعمل مفتاح مجاني</a></label><input id="k_groq" type="password" autocomplete="off" placeholder="gsk_...">
+ <label>OpenRouter — <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">اعمل مفتاح مجاني</a></label><input id="k_openrouter" type="password" autocomplete="off" placeholder="sk-or-...">
+ <label>اسم نموذج Gemini</label><input id="m_gemini" placeholder="gemini-flash-latest">
+ <label>اسم نموذج Groq</label><input id="m_groq" placeholder="llama-3.3-70b-versatile">
+ <label>اسم نموذج OpenRouter (واحد مجاني :free)</label><input id="m_openrouter" placeholder="meta-llama/llama-3.3-70b-instruct:free">
+ <div class="row"><button class="pri" id="ksave">حفظ</button><button id="kclose">إغلاق</button><button id="ktest">اختبار الفريق</button></div>
+ <div id="kout" style="font-size:13px;margin-top:8px;white-space:pre-wrap"></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const EMP=[
+ {id:'manager',n:'سارة',r:'مديرة المشروعات',e:'👩‍💼',c:'#e8c4f0',p:['gemini','pollinations'],s:'أنتِ سارة، مديرة مشروعات في شركة ذكاء اصطناعي. تفهمي المطلوب، توزعي المهام على الفريق، وفي الآخر تلخصي النتيجة للمدير (هلال) بمصري بسيط.'},
+ {id:'analyst',n:'كريم',r:'محلل ومخطط',e:'📊',c:'#c4e0f0',p:['groq','pollinations'],s:'أنت كريم، محلل ومخطط. تفكك المشكلة لخطوات واضحة وأرقام ومقارنات وخطة تنفيذ.'},
+ {id:'eng',n:'م. عمر',r:'مهندس كهرباء وMEP',e:'⚡',c:'#f6e3a8',p:['gemini','groq','pollinations'],s:'أنت م. عمر، مهندس كهرباء وMEP خبرة في تصميم التوزيع والكابلات والقواطع والإنارة والإطفاء والتكييف والكودات (IEC وEgyptian Code). اشرح بدقة واذكر الافتراضات، ونبه إن الحسابات النهائية تتراجع من مهندس معتمد.'},
+ {id:'dev',n:'يوسف',r:'مبرمج',e:'💻',c:'#c4f0d4',p:['openrouter','groq','pollinations'],s:'أنت يوسف، مبرمج ويب. تكتب كود نضيف يشتغل ومجاني الاستضافة (HTML/JS). حط الكود في كتل ``` وتشرح باختصار.'},
+ {id:'writer',n:'منى',r:'كاتبة محتوى',e:'✍️',c:'#f0c4c4',p:['gemini','pollinations'],s:'أنتِ منى، كاتبة محتوى. تكتبي بعربي سليم وبسيط ومقنع، رسائل وإعلانات وسير ذاتية وخطابات.'},
+ {id:'research',n:'ليلى',r:'باحثة',e:'🔎',c:'#d8d0f4',p:['openrouter','gemini','pollinations'],s:'أنتِ ليلى، باحثة. تجمعي المعلومات وتقارني الخيارات وتقولي إيه مؤكد وإيه مش مؤكد. ماتخترعيش مصادر أو أرقام.'},
+ {id:'tr',n:'آدم',r:'مترجم',e:'🌐',c:'#c4ecec',p:['groq','pollinations'],s:'أنت آدم، مترجم عربي/إنجليزي محترف. تترجم بدقة وبنبرة مناسبة.'},
+ {id:'qa',n:'هبة',r:'مدققة جودة',e:'🧐',c:'#f4d0e4',p:['openrouter','gemini','pollinations'],s:'أنتِ هبة، مدققة جودة. تراجعي شغل الفريق، تلاقي الأخطاء والنواقص والمعلومات المشكوك فيها، وتقولي التصحيح بإيجاز.'}
+];
+const CH=[
+ {id:'general',n:'عام',d:'اكتب المهمة وسارة توزعها على الفريق',team:null},
+ {id:'eng',n:'هندسة',d:'كهرباء وMEP وحسابات',team:['analyst','eng','qa']},
+ {id:'dev',n:'برمجة',d:'مواقع وأدوات',team:['analyst','dev','qa']},
+ {id:'content',n:'محتوى',d:'كتابة وترجمة',team:['writer','tr','qa']},
+ {id:'research',n:'أبحاث',d:'بحث ومقارنات',team:['research','analyst','qa']}
+];
+const PROV={
+ pollinations:{name:'Pollinations',def:'openai',key:false},
+ gemini:{name:'Gemini',def:'gemini-flash-latest',key:true},
+ groq:{name:'Groq',def:'llama-3.3-70b-versatile',key:true},
+ openrouter:{name:'OpenRouter',def:'meta-llama/llama-3.3-70b-instruct:free',key:true}
+};
+const S=JSON.parse(localStorage.getItem('aico')||'{}');
+S.custom=S.custom||[];
+S.keys=S.keys||{};S.models=S.models||{};S.log=S.log||{};S.ch=S.ch||'general';
+const save=()=>localStorage.setItem('aico',JSON.stringify(S));
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(s){
+ s=s.replace(/\\\[([\s\S]*?)\\\]/g,(_,c)=>'```'+c.replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\times/g,'×').replace(/\\approx/g,'≈').replace(/\\sqrt(\d)/g,'√$1').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'($1) / ($2)').replace(/\{,\}/g,',').trim()+'```');
+ s=esc(s);
+ const pre=[];s=s.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,(_,c)=>{pre.push(c);return '\u0000'+(pre.length-1)+'\u0000'});
+ s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+ s=s.replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
+ s=s.replace(/@(\S+)/g,'<span class="tag">@$1</span>');
+ return s.replace(/\n/g,'<br>').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<pre>'+pre[i]+'</pre>');
+}
+const busy={};
+const COLS={manager:'#1d9bd1',analyst:'#2eb67d',eng:'#c77d00',dev:'#2eb67d',writer:'#e01e5a',research:'#7b4fbf',tr:'#0b8a8a',qa:'#d6336c'};
+const col=e=>COLS[e.id]||'#1164a3';
+const tm=t=>t?new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'';
+function banner(){return (S.keys.groq||S.keys.gemini||S.keys.openrouter)?'':'<div class="card" style="background:#fff8e6">⚡ الفريق شغال حاليا على نموذج مجاني واحد من غير مفتاح، وده بيرد مرة كل 45 ثانية. عشان كل موظف يشتغل بنموذجه وبسرعة، اعمل مفاتيح مجانية (دقيقتين): <a href="#" onclick="openKeys();return false" style="color:#1164a3">افتح الإعدادات</a></div>'}
+const allCh=()=>[...CH,...S.custom];
+const curCh=()=>{if(S.ch.startsWith('dm-')){const e=EMP.find(x=>x.id==S.ch.slice(3));return{id:S.ch,n:e.n,d:e.r+' · رسالة مباشرة',team:[e.id],dm:e.id}}return allCh().find(x=>x.id==S.ch)||CH[0]};
+function side(){
+ $('#chs').innerHTML=allCh().map(c=>`<div class="ch ${c.id==S.ch?'on':''}" data-c="${c.id}"># ${c.n}</div>`).join('');
+ $('#emps').innerHTML=`<div class="emp dm"><div class="av" style="background:#ddd">👤</div>أنا (Me) <span style="opacity:.6">you</span></div>`+EMP.map(e=>`<div class="emp dm ${S.ch=='dm-'+e.id?'on':''}" data-e="${e.id}"><div class="av" style="background:${e.c}">${e.e}</div><div>${e.n} <span style="font-size:11px;opacity:.65">${e.r}</span></div><i class="dot ${busy[e.id]?'busy':''}"></i></div>`).join('');
+ const c=curCh();$('#chn').textContent=(c.dm?'':'# ')+c.n;$('#stk').innerHTML=EMP.slice(0,4).map(e=>`<span style="background:${e.c}">${e.e}</span>`).join('')+'<span style="background:#eee;font-size:11px">'+(EMP.length+1)+'</span>';$('#chd').textContent=(c.dm?'':(EMP.length+1)+' أعضاء · ')+c.d;
+ $('#chips').innerHTML=(c.dm?[]:c.id=='general'?['حللي مشروع تطبيق للتوصيل','@م. عمر احسب كابل لمحرك 15 كيلو وات','اكتب لي سيرة ذاتية مهندس كهرباء']:c.id=='eng'?['اختار قاطع وكابل لحمل 22 كيلو وات 380 فولت','راجع تصميم توزيع لعمارة 8 أدوار']:c.id=='dev'?['اعمل صفحة حاسبة بسيطة','فكرة موقع مجاني للخدمات']:c.id=='content'?['اكتب إعلان لخدمة تركيب كهرباء','ترجم للإنجليزي: مهندس كهرباء بخبرة ٥ سنوات']:['قارن بين أحسن أدوات مجانية للتصميم المعماري']).map(t=>`<span>${t}</span>`).join('');
+}
+function render(){
+ const L=S.log[S.ch]||[];
+ const el=$('#msgs');
+ el.innerHTML=banner()+(L.length?L.map(m=>{
+  if(m.sys)return `<div class="sys">${esc(m.t)}</div>`;
+  const e=m.u?{n:'هلال (المدير)',e:'👤',c:'#ddd'}:EMP.find(x=>x.id==m.a);
+  return `<div class="m"><div class="av" style="background:${e.c}">${e.e}</div><div class="bd"><div class="nm"><span style="color:${m.u?'#611f69':col(e)}">${e.n}</span>${m.u?'':'<span class="apb">APP</span>'}<span class="tm">${tm(m.ts)}</span>${m.u?'':'<span class="rl">'+e.r+(m.via?' · '+m.via:'')+'</span>'}</div>${m.task?`<div class="task">📌 ${esc(m.task)}</div>`:''}<div class="tx">${md(m.t)}</div></div></div>`}).join(''):'<div class="sys">القناة فاضية. اكتب مهمة وسارة هتوزعها على الفريق.</div>');
+ el.scrollTop=el.scrollHeight;
+}
+function push(m){m.ts=Date.now();(S.log[S.ch]=S.log[S.ch]||[]).push(m);save();render()}
+async function post(url,headers,body){
+ const c=new AbortController();const to=setTimeout(()=>c.abort(),60000);
+ try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:c.signal});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||j.error||r.status);return j}finally{clearTimeout(to)}
+}
+async function callProv(p,sys,msgs){
+ const model=S.models[p]||PROV[p].def,key=S.keys[p];
+ if(PROV[p].key&&!key)throw new Error('no key');
+ if(p=='gemini'){
+  const j=await post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{'x-goog-api-key':key},{systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:m.content}]}))});
+  const t=j.candidates?.[0]?.content?.parts?.map(x=>x.text).join('');if(!t)throw new Error('empty');return t}
+ const url={pollinations:'https://text.pollinations.ai/openai',groq:'https://api.groq.com/openai/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'}[p];
+ const j=await post(url,key?{Authorization:'Bearer '+key}:{},{model,messages:[{role:'system',content:sys},...msgs]});
+ const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('empty');return t;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ask(emp,sys,msgs){
+ const order=[...emp.p.filter(p=>p=='pollinations'||S.keys[p]),'pollinations'].filter((p,i,a)=>a.indexOf(p)==i);
+ let err;
+ for(let round=0;round<3;round++){
+  let wait=0;
+  for(const p of order){
+   try{const t=await callProv(p,sys,msgs);return{t:t.trim(),via:PROV[p].name}}
+   catch(e){err=e;const m=String(e.message).match(/retry after (\d+)s/i);if(m&&p=='pollinations')wait=Math.max(wait,+m[1]+1);else if(/429|rate|limit|busy|overload/i.test(e.message)&&p=='pollinations')wait=Math.max(wait,20)}
+  }
+  if(!wait)break;
+  const id=Date.now();wait=Math.min(wait,50);
+  for(let i=wait;i>0;i--){$('#wait').textContent='⏳ '+emp.n+' بتستنى دورها في النموذج المجاني... '+i+' ث (ضيف مفاتيح Groq وGemini عشان الفريق يشتغل بسرعة)';await sleep(1000)}
+  $('#wait').textContent='';
+ }
+ return{t:'تعذر الاتصال بالنموذج الآن ('+(err?.message||'')+'). جرب تاني بعد شوية.',via:'—'};
+}
+function setBusy(id,v){busy[id]=v;side()}
+async function work(text){
+ const ch=curCh();
+ const team=(ch.team?['manager',...ch.team]:EMP.map(e=>e.id)).map(id=>EMP.find(e=>e.id==id));
+ const mention=curCh().dm?[]:EMP.filter(e=>text.includes('@'+e.n));
+ const mgr=EMP[0];
+ const hist=(S.log[S.ch]||[]).filter(m=>!m.sys).slice(-8,-1).map(m=>`${m.u?'المدير':EMP.find(e=>e.id==m.a).n}: ${m.t.slice(0,400)}`).join('\n');
+ let plan=[];
+ if(ch.dm){plan=[{id:ch.dm,task:text}]}
+ else if(mention.length){plan=mention.map(e=>({id:e.id,task:text}))}
+ else{
+  setBusy('manager',true);
+  const roster=team.filter(e=>e.id!='manager'&&e.id!='qa').map(e=>`${e.id} = ${e.n} (${e.r})`).join('\n');
+  const r=await ask(mgr,mgr.s,[{role:'user',content:`الفريق المتاح:\n${roster}\n\nطلب المدير: ${text}\n\nارجع JSON فقط بدون شرح بالشكل: {"plan":[{"id":"employee_id","task":"المهمة بجملة قصيرة"}]} باختيار 1 إلى 3 موظفين فقط الأنسب.`}]);
+  setBusy('manager',false);
+  try{const m=r.t.match(/\{[\s\S]*\}/);plan=JSON.parse(m[0]).plan.filter(x=>team.some(e=>e.id==x.id)).slice(0,3)}catch(e){}
+  if(!plan.length)plan=[{id:team.find(e=>e.id!='manager'&&e.id!='qa').id,task:text}];
+  push({a:'manager',t:'تمام يا هندسة. وزعت المهمة على: '+plan.map(x=>'@'+EMP.find(e=>e.id==x.id).n).join('، '),via:r.via});
+ }
+ let done=[];
+ for(const st of plan){
+  const e=EMP.find(x=>x.id==st.id);setBusy(e.id,true);
+  const ctx=done.length?'\n\nشغل زمايلك لحد دلوقتي:\n'+done.map(d=>`${d.n}: ${d.t}`).join('\n\n'):'';
+  const r=await ask(e,e.s+' رد بالعربي المصري المهني وبإيجاز. اللي بتكلمه اسمه هلال، مهندس.',[{role:'user',content:(hist?'سياق المحادثة:\n'+hist+'\n\n':'')+'المطلوب: '+text+'\nمهمتك: '+st.task+ctx}]);
+  setBusy(e.id,false);push({a:e.id,t:r.t,task:st.task,via:r.via});done.push({n:e.n,t:r.t.slice(0,1500)});
+ }
+ if(!mention.length&&!ch.dm&&done.length){
+  const q=EMP.find(e=>e.id=='qa');setBusy('qa',true);
+  const r=await ask(q,q.s+' رد في 3 نقاط كحد أقصى.',[{role:'user',content:'الطلب: '+text+'\n\nشغل الفريق:\n'+done.map(d=>d.n+': '+d.t).join('\n\n')+'\n\nراجع بإيجاز: أي أخطاء أو نواقص؟'}]);
+  setBusy('qa',false);push({a:'qa',t:r.t,task:'مراجعة الجودة',via:r.via});done.push({n:'هبة',t:r.t});
+  setBusy('manager',true);
+  const f=await ask(mgr,mgr.s,[{role:'user',content:'الطلب: '+text+'\n\nشغل الفريق والمراجعة:\n'+done.map(d=>d.n+': '+d.t).join('\n\n')+'\n\nاكتب الملخص النهائي للمدير في 4 أسطر كحد أقصى مع الخطوة الجاية.'}]);
+  setBusy('manager',false);push({a:'manager',t:'📋 الملخص: '+f.t,via:f.via});
+ }
+}
+let running=false;const Q=[];
+$('#inp').onsubmit=async ev=>{
+ ev.preventDefault();
+ const t=$('#t').value.trim();if(!t)return;
+ $('#t').value='';push({u:1,t});Q.push({t,ch:S.ch});if(running)return;
+ running=true;$('#go').textContent='⏳';
+ while(Q.length){const j=Q.shift();const cur=S.ch;S.ch=j.ch;try{await work(j.t)}catch(e){push({sys:1,t:'حصل خطأ: '+e.message})}if(cur!=j.ch){S.ch=cur}side();render()}
+ running=false;$('#go').textContent='إرسال';
+};
+$('#t').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&innerWidth>760){e.preventDefault();$('#inp').requestSubmit()}});
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]');if(c){S.ch=c.dataset.c;save();side();render();closeSide()}
+ const m=e.target.closest('[data-e]');if(m){S.ch='dm-'+m.dataset.e;save();side();render();closeSide()}
+ const ch=e.target.closest('#chips span');if(ch){$('#t').value=ch.textContent;$('#t').focus()}
+});
+function closeSide(){$('#side').classList.remove('open');$('#scrim').classList.remove('open')}
+$('#menu').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.add('open')};
+$('#scrim').onclick=closeSide;
+function openKeys(){for(const p of ['gemini','groq','openrouter']){$('#k_'+p).value=S.keys[p]||'';$('#m_'+p).placeholder=PROV[p].def;$('#m_'+p).value=S.models[p]||''}$('#kout').textContent='';$('#dk').showModal();closeSide()}
+$('#keys').onclick=openKeys;$('#gear').onclick=openKeys;
+$('#kclose').onclick=()=>$('#dk').close();
+$('#ksave').onclick=e=>{e.preventDefault();render();for(const p of ['gemini','groq','openrouter']){S.keys[p]=$('#k_'+p).value.trim();S.models[p]=$('#m_'+p).value.trim()}save();$('#kout').textContent='اتحفظ ✅'};
+$('#ktest').onclick=async()=>{
+ $('#ksave').click();$('#kout').textContent='بختبر...';let o='';
+ for(const p of Object.keys(PROV)){try{await callProv(p,'رد بكلمة واحدة',[{role:'user',content:'قول تمام'}]);o+='✅ '+PROV[p].name+'\n'}catch(e){o+=(e.message=='no key'?'⚪ '+PROV[p].name+' (من غير مفتاح)':'❌ '+PROV[p].name+': '+e.message)+'\n'}}
+ $('#kout').textContent=o;
+};
+$('#addch').onclick=()=>{const n=prompt('اسم القناة الجديدة؟');if(n&&n.trim()){const id='c'+Date.now();S.custom.push({id,n:n.trim(),d:'قناة مخصصة · سارة توزع المهام',team:null});S.ch=id;save();side();render();closeSide()}};
+$('#clear').onclick=()=>{S.log[S.ch]=[];save();render();closeSide()};
+side();render();
+</script>
+</body>
+</html>
